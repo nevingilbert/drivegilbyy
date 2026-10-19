@@ -34,7 +34,9 @@ co-op driving like Over the Hill's trailer) both point the other way.
   server, so `convoy.ts` is a small agreement over broadcast messages (`open`, `join`,
   `go`, `pass`, `leave`). Broadcasts can be lost, so every message is safe to hear twice
   and each side repeats itself until it hears back; a driver silent for 15 s is left
-  behind. It is pure and tested with message loss (`convoy.test.ts`). Nothing about a
+  behind, unless they're through the finish (since 2026-10-18: a tab out of sight draws
+  no frames and says nothing, and a finisher waiting with theirs hidden kept their pay
+  but vanished from the others' places and times). It is pure and tested with message loss (`convoy.test.ts`). Nothing about a
   convoy goes in presence, which is rationed (`architecture.md`).
 - **Paid by a checked function.** `complete_convoy(mission, seconds, crew)` in
   `20261007210000_convoy.sql` pays like `complete_mission` (first finish 4 mi, then 1.2

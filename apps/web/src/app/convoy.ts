@@ -17,8 +17,9 @@ import type { Mission } from "./missions";
  * Broadcasts can be lost, so every message is safe to hear twice and each side repeats
  * itself until it hears back: the call goes out every few seconds while gathering, a
  * joiner keeps asking until the call lists them, and a running truck repeats its count.
- * A driver who goes quiet is left behind. Pure, with time passed in, so it's tested
- * without a network.
+ * A driver who goes quiet short of the finish is left behind; one through it has nothing
+ * more to say, and stays, time and all. Pure, with time passed in, so it's tested without
+ * a network.
  */
 export const CONVOY_MAX = 10;
 /** How near the start arch to gather, or to join; drive this far again and you've left. */
@@ -332,10 +333,12 @@ export class Convoys {
     }
     // A big crew counts less often, so it is given longer before a truck is taken for gone: three counts' worth.
     const silence = s.phase === "running" ? Math.max(CONVOY_SILENCE, countEvery(s.crew.length) * 3) : CONVOY_SILENCE;
-    for (const d of s.crew) {
-      if (d.id !== me && now - d.heard > silence) out.push({ kind: "left", who: d.id, mission: s.mission });
-    }
-    if (out.length) s.crew = s.crew.filter((d) => d.id === me || now - d.heard <= silence);
+    // A truck through the finish isn't waited for, and its time stands: it isn't taken for
+    // gone however quiet it goes, as a tab put out of sight while its player waits for the
+    // rest draws no frames and says nothing.
+    const gone = (d: Driver) => d.id !== me && d.passed < s.mission.gates.length && now - d.heard > silence;
+    for (const d of s.crew) if (gone(d)) out.push({ kind: "left", who: d.id, mission: s.mission });
+    if (out.length) s.crew = s.crew.filter((d) => !gone(d));
     if (s.phase === "gathering") {
       if (now - this.sentAt > CALL_EVERY) this.call(now);
       return out;

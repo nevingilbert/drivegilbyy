@@ -581,6 +581,22 @@ describe("racing", () => {
     expect(v.seen("cy")).toContainEqual({ kind: "home", mission: racecourse, with: ["ana", "ben"], times });
   });
 
+  it("keeps whoever is through the finish, however quiet they go, so their time and everyone's place stand", () => {
+    const v = raceValley();
+    for (let n = 1; n <= 3; n++) v.p("ana").passed(n, v.now, n === 3 ? 65 : undefined);
+    // Ana puts her tab out of sight to wait: it draws no frames, so says nothing more.
+    v.dropWhen((from) => from === "ana");
+    v.wait(CONVOY_SILENCE * 3);
+    expect(v.seen("ben")).not.toContainEqual(expect.objectContaining({ kind: "left" }));
+    for (let n = 1; n <= 2; n++) v.p("ben").passed(n, v.now);
+    expect(v.p("ben").place()).toBe(2);
+    for (let n = 1; n <= 3; n++) v.p("cy").passed(n, v.now, n === 3 ? 90 : undefined);
+    const times = [{ id: "ana", seconds: 65 }, { id: "ben", seconds: 70 }, { id: "cy", seconds: 90 }];
+    expect(v.p("ben").passed(3, v.now, 70)).toEqual([{ kind: "home", mission: racecourse, with: ["ana", "cy"], times }]);
+    // She hears them through, and comes home with the same times.
+    expect(v.seen("ana")).toContainEqual({ kind: "home", mission: racecourse, with: ["ben", "cy"], times });
+  });
+
   it("gets a time through even if the word of it was lost", () => {
     const v = raceValley();
     v.dropWhen((from, msg) => from === "ben" && msg.kind === "pass" && msg.seconds !== undefined);
