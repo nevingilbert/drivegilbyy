@@ -4,6 +4,10 @@ on:
   pull_request:
     branches: [main]
 
+# Pull requests from forks run this too: read the code, and nothing else.
+permissions:
+  contents: read
+
 jobs:
   ci:
     runs-on: ubuntu-latest
