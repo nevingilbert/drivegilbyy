@@ -1,7 +1,7 @@
 # 0001 — Public GitHub repo
 
 Date: 2026-04-30
-Status: Accepted
+Status: Accepted. Open source under the MIT licence since 2026-10-18 (`0026`).
 
 ## Context
 

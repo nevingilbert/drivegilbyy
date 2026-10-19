@@ -426,9 +426,13 @@ If we outgrow Vercel free, Cloudflare Pages is the fallback.
 
 ## CI
 
-GitHub Actions. The repo is **public** — see `docs/decisions/0001-public-repo.md`. This gives unlimited Actions minutes and unlimited CodeRabbit reviews, and it doubles as a portfolio piece.
+GitHub Actions. The repo is **public** — see `docs/decisions/0001-public-repo.md` — and open source under MIT since 2026-10-18 (`0026`). This gives unlimited Actions minutes and unlimited CodeRabbit reviews, and it doubles as a portfolio piece.
 
 Pipeline on PR: install → typecheck → lint → unit tests → build. Add Playwright e2e once any level is past MVP.
+
+Pull requests from forks run the same pipeline. It has read-only permissions and uses no
+secrets, so there is nothing for one to reach. Vercel's Git fork protection is on for
+`gilbyy-web`, so a fork's pull request isn't deployed as a preview until the owner says so.
 
 CodeRabbit free tier handles AI PR review (their quota, not ours). Sentry free for error tracking and BetterStack free for uptime get wired up after the first deploy.
 

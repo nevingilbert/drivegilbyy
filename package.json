@@ -2,7 +2,9 @@
   "name": "gilbyy",
   "private": true,
   "version": "0.0.0",
-  "description": "Gilbyy: a website of small apps under one roof, navigated through an Overcooked-style map. See docs/vision.md.",
+  "description": "Gilbyy: a calm driving game in the browser, at gilbyy.com. See docs/vision.md.",
+  "license": "MIT",
+  "repository": "github:nevingilbert/gilbyy",
   "scripts": {
     "dev": "pnpm --filter web dev",
     "build": "pnpm --filter web build",
@@ -12,6 +14,6 @@
   },
   "packageManager": "pnpm@9.0.0",
   "engines": {
-    "node": ">=20"
+    "node": ">=20.9"
   }
 }
