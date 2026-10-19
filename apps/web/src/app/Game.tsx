@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { achievementFor } from "./achievements";
 import { CONVOY_MAX, Convoys, GATHER_REACH, lineUp, type ConvoyEvent } from "./convoy";
 import { DAY_LENGTH, secondsUntil } from "./daylight";
-import { clearSpot, devSpots, driveCourse, spawnSpots, spotProblems, wayThrough } from "./dev";
+import { clearSpot, createPilot, devSpots, driveCourse, spawnSpots, spotProblems, wayThrough, type Pilot } from "./dev";
 import { DevChip, DevPanel, type DevControls, type DevFinding, type DevInfo } from "./DevPanel";
 import { FOG_CELLS } from "./fog";
 import { canOpenCity, cityData, loadCityData } from "./city-streets";
@@ -454,6 +454,23 @@ export function Game() {
     /** The dev panel's: how far its clock is put on from the shared one, and whether rocks can catch the truck in single player. */
     let devShift = 0;
     let devStuck = false;
+    /**
+     * The dev panel's autopilot: while it's on, a course or a convoy that's under way is
+     * driven by the sweep's bot (dev.ts's `createPilot`), for testing them in tabs that can't
+     * hold a key down. A new pilot for each run.
+     */
+    let devAutopilot = false;
+    let devPilot: { run: Run; pilot: Pilot } | null = null;
+    /** What the autopilot presses this frame, or null to leave it to the keys. */
+    const piloted = (dt: number): Input | null => {
+      if (!DEV || !devAutopilot || !running || running.clock < 0) return null;
+      if (devPilot?.run !== running) devPilot = { run: running, pilot: createPilot(world, running.mission, spec) };
+      const pressed = devPilot.pilot.drive(car, running.next, dt);
+      if (typeof pressed !== "string") return pressed;
+      say(`Autopilot: ${pressed}.`);
+      devAutopilot = false;
+      return null;
+    };
     let first = true;
     let lastDistance = 0;
     let unbanked = 0;
@@ -1688,6 +1705,10 @@ export function Game() {
         },
         colliders: (on) => view.showColliders(on),
         stuck: (on) => void (devStuck = on),
+        autopilot: (on) => {
+          devAutopilot = on;
+          devPilot = null;
+        },
         check: async (progress) => {
           const why = blocked();
           if (why) return why;
@@ -2339,7 +2360,7 @@ export function Game() {
           // Held at a start line until "go": the suspension settles, the truck doesn't roll.
           // And held while its winch is hauling someone in: it's the anchor.
           const held = (running !== null && running.clock < 0) || winching !== null;
-          const input = held ? HELD : inputRef.current;
+          const input = held ? HELD : (piloted(dt) ?? inputRef.current);
           // Only where there are others to winch you off, or at least a tent to reload to.
           const driven = store.online || localNet || devStuck ? spec : loose;
           while (acc >= STEP) {

@@ -312,13 +312,119 @@ function offLine(a: Pt, b: Pt, x: number, z: number) {
 }
 
 /**
- * Drives a course the way a careful player would: from its line-up behind the start arch,
- * finding a way to each gate in turn round whatever is in the way, coming round to a
- * gate's right side first if it faces back the way the course came, easing off for the
- * bends, turning in three goes where it's tight, and backing off and finding another way
- * when something stops it anyway. A course it can't get round in `limit` seconds has
- * something wrong with it: a gate nobody can get to, a wall across the street, water too
- * deep, a slope too steep. A course on the sandbar is driven with the tide out.
+ * The bot's driving, a step at a time, for whichever truck it's handed: a way to the next
+ * gate round whatever is in the way, coming round to a gate's right side first if it faces
+ * back the way the course came, easing off for the bends, turning in three goes where it's
+ * tight, and backing off and finding another way when something stops it anyway.
+ * `driveCourse` drives a truck of its own with it; the dev panel's autopilot, the player's.
+ */
+export function createPilot(world: World, m: Mission, spec: CarSpec) {
+  const input: Input = { left: false, right: false, gas: false, brake: false };
+  let plans = 0;
+  /** Where it's heading for: the next gate, and before it, if that gate faces this way, round to its far side. */
+  let target: Pt = m.gates[0];
+  let rounding = false;
+  let way: Pt[] = [];
+  let k = 0;
+  let from = { x: 0, z: 0 };
+  /** The gate the way was found to, the time, and where the truck was when last looked at. */
+  let gate = -1;
+  let t = 0;
+  let check = { x: 0, z: 0, t: 0 };
+  let backing = 0;
+  /** Whether the backing off is because something stopped it, and so wants a new way after. */
+  let blocked = false;
+  let tries = 0;
+
+  /** A way to gate `next` from here; or, `comeRound` and if it faces this way, first round to its far side. */
+  const plan = (car: Car, next: number, comeRound = true) => {
+    plans++;
+    const g = m.gates[next];
+    const fx = Math.sin(g.heading);
+    const fz = Math.cos(g.heading);
+    const behind = (car.x - g.x) * fx + (car.z - g.z) * fz;
+    const round = { x: g.x - fx * 10, z: g.z - fz * 10 };
+    rounding = comeRound && behind > -1.5 && Math.hypot(car.x - g.x, car.z - g.z) < 40 && standable(world, round.x, round.z, world.height(round.x, round.z, car.y - spec.ride + 1), spec, spec.radius + 0.2);
+    target = rounding ? round : g;
+    const at = { x: car.x, z: car.z, y: car.y - spec.ride };
+    const found = wayThrough(world, at, target, spec) ?? wayThrough(world, at, target, spec, 110);
+    way = found ?? [];
+    k = 0;
+    from = { x: car.x, z: car.z };
+    return found !== null;
+  };
+
+  /**
+   * What to press for the next `dt` seconds, for a truck at `car` heading for gate `next`
+   * of the course; or, as a sentence, why it can't go on.
+   */
+  function drive(car: Car, next: number, dt: number): Input | string {
+    if (next >= m.gates.length) return "through the finish";
+    if (next !== gate) {
+      // A gate passed, or the first: a way to the next.
+      if (gate < 0) check = { x: car.x, z: car.z, t };
+      gate = next;
+      tries = 0;
+      if (!plan(car, next)) return `no way through to gate ${next + 1}`;
+    }
+    t += dt;
+    const g = m.gates[next];
+    while (k < way.length - 1 && Math.hypot(way[k].x - car.x, way[k].z - car.z) < LOOK) from = way[k++];
+    let aim = way[k];
+    // Slid off its way: find another from where it is.
+    if (backing <= 0 && offLine(from, aim, car.x, car.z) > 12) {
+      if (!plan(car, next)) return `no way on to gate ${next + 1}`;
+      aim = way[k];
+    }
+    // Round to the gate's far side: now through it.
+    if (rounding && Math.hypot(target.x - car.x, target.z - car.z) < 4) {
+      if (!plan(car, next, false)) return `no way through to gate ${next + 1}`;
+      aim = way[k];
+    }
+    if (plans > 20 + m.gates.length * PLANS_A_GATE) return `lost its way to gate ${next + 1}`;
+    // Every couple of seconds: has it got anywhere?
+    if (t - check.t > 2.5) {
+      if (backing <= 0 && Math.hypot(car.x - check.x, car.z - check.z) < 2) {
+        if (++tries > 8) return `blocked short of gate ${next + 1}`;
+        backing = 1.5;
+        blocked = true;
+      }
+      check = { x: car.x, z: car.z, t };
+    }
+    const want = Math.atan2(aim.x - car.x, aim.z - car.z);
+    const off = Math.atan2(Math.sin(want - car.heading), Math.cos(want - car.heading));
+    const ahead = Math.hypot(aim.x - car.x, aim.z - car.z);
+    if (backing > 0) {
+      // Back off with the wheel the other way, to come at it again from a new angle.
+      backing -= dt;
+      Object.assign(input, { gas: false, brake: true, left: off < 0, right: off > 0 });
+      if (backing <= 0 && blocked && !plan(car, next)) return `no way on to gate ${next + 1}`;
+    } else if (ahead < 7 && Math.abs(off) > 1.3 && Math.abs(car.speed) < 4) {
+      // Too tight to make going forward: the second go of a three-point turn.
+      backing = 1;
+      blocked = false;
+    } else {
+      // Slower for a corner coming up, the sharper the slower, and into a gate the course turns hard at.
+      let bend = Math.abs(off);
+      if (way[k + 1] && ahead < 24) bend = Math.max(bend, turnAt(car, aim, way[k + 1]) * (1 - ahead / 30));
+      const after = m.gates[next + 1];
+      if (!rounding && after && Math.hypot(g.x - car.x, g.z - car.z) < 18) bend = Math.max(bend, turnAt(car, g, after));
+      const easy = bend > 1.4 ? 3 : bend > 0.8 ? 6 : bend > 0.4 ? 10 : Infinity;
+      Object.assign(input, { gas: car.speed < easy, brake: car.speed > easy + 2.5, left: off > 0.03, right: off < -0.03 });
+    }
+    return input;
+  }
+
+  return { drive, plans: () => plans };
+}
+
+export type Pilot = ReturnType<typeof createPilot>;
+
+/**
+ * Drives a course the way a careful player would (`createPilot`), from its line-up behind
+ * the start arch. A course it can't get round in `limit` seconds has something wrong with
+ * it: a gate nobody can get to, a wall across the street, water too deep, a slope too
+ * steep. A course on the sandbar is driven with the tide out.
  */
 export function driveCourse(world: World, m: Mission, spec: CarSpec, limit = 420, watch?: (car: Car, t: number) => void): BotRun {
   if (m.ebb !== undefined) world.setTide(TIDE.fall);
@@ -337,67 +443,12 @@ export function driveCourse(world: World, m: Mission, spec: CarSpec, limit = 420
   };
   const run = startRun(m);
   run.clock = 0;
-  const input: Input = { left: false, right: false, gas: false, brake: false };
+  const pilot = createPilot(world, m, spec);
   let t = 0;
-  let plans = 0;
-  const result = (why: string | null): BotRun => ({ name: m.name, passed: run.next, of: m.gates.length, seconds: t, stuck: why ? { x: car.x, z: car.z, why } : null, plans });
-  /** Where it's heading for: the next gate, and before it, if that gate faces this way, round to its far side. */
-  let target: Pt = m.gates[0];
-  let rounding = false;
-  let way: Pt[] = [];
-  let k = 0;
-  let from = { x: car.x, z: car.z };
-  /** A way to the next gate from here; or, `comeRound` and if it faces this way, first round to its far side. */
-  const plan = (comeRound = true) => {
-    plans++;
-    const g = m.gates[run.next];
-    const fx = Math.sin(g.heading);
-    const fz = Math.cos(g.heading);
-    const behind = (car.x - g.x) * fx + (car.z - g.z) * fz;
-    const round = { x: g.x - fx * 10, z: g.z - fz * 10 };
-    rounding = comeRound && behind > -1.5 && Math.hypot(car.x - g.x, car.z - g.z) < 40 && standable(world, round.x, round.z, world.height(round.x, round.z, car.y - spec.ride + 1), spec, spec.radius + 0.2);
-    target = rounding ? round : g;
-    const at = { x: car.x, z: car.z, y: car.y - spec.ride };
-    const found = wayThrough(world, at, target, spec) ?? wayThrough(world, at, target, spec, 110);
-    way = found ?? [];
-    k = 0;
-    from = { x: car.x, z: car.z };
-    return found !== null;
-  };
-  if (!plan()) return result(`no way through to gate 1`);
-  let check = { x: car.x, z: car.z, t: 0 };
-  let backing = 0;
-  /** Whether the backing off is because something stopped it, and so wants a new way after. */
-  let blocked = false;
-  let tries = 0;
+  const result = (why: string | null): BotRun => ({ name: m.name, passed: run.next, of: m.gates.length, seconds: t, stuck: why ? { x: car.x, z: car.z, why } : null, plans: pilot.plans() });
   while (t < limit) {
-    const g = m.gates[run.next];
-    while (k < way.length - 1 && Math.hypot(way[k].x - car.x, way[k].z - car.z) < LOOK) from = way[k++];
-    const aim = way[k];
-    const want = Math.atan2(aim.x - car.x, aim.z - car.z);
-    const off = Math.atan2(Math.sin(want - car.heading), Math.cos(want - car.heading));
-    const ahead = Math.hypot(aim.x - car.x, aim.z - car.z);
-    // Round to the gate's far side: now through it.
-    if (rounding && Math.hypot(target.x - car.x, target.z - car.z) < 4 && !plan(false)) return result(`no way through to gate ${run.next + 1}`);
-    if (plans > 20 + m.gates.length * PLANS_A_GATE) return result(`lost its way to gate ${run.next + 1}`);
-    if (backing > 0) {
-      // Back off with the wheel the other way, to come at it again from a new angle.
-      backing -= DT;
-      Object.assign(input, { gas: false, brake: true, left: off < 0, right: off > 0 });
-      if (backing <= 0 && blocked && !plan()) return result(`no way on to gate ${run.next + 1}`);
-    } else if (ahead < 7 && Math.abs(off) > 1.3 && Math.abs(car.speed) < 4) {
-      // Too tight to make going forward: the second go of a three-point turn.
-      backing = 1;
-      blocked = false;
-    } else {
-      // Slower for a corner coming up, the sharper the slower, and into a gate the course turns hard at.
-      let bend = Math.abs(off);
-      if (way[k + 1] && ahead < 24) bend = Math.max(bend, turnAt(car, aim, way[k + 1]) * (1 - ahead / 30));
-      const next = m.gates[run.next + 1];
-      if (!rounding && next && Math.hypot(g.x - car.x, g.z - car.z) < 18) bend = Math.max(bend, turnAt(car, g, next));
-      const easy = bend > 1.4 ? 3 : bend > 0.8 ? 6 : bend > 0.4 ? 10 : Infinity;
-      Object.assign(input, { gas: car.speed < easy, brake: car.speed > easy + 2.5, left: off > 0.03, right: off < -0.03 });
-    }
+    const input = pilot.drive(car, run.next, DT);
+    if (typeof input === "string") return result(input);
     const was = { x: car.x, z: car.z };
     step(car, input, DT, ground, spec);
     watch?.(car, t);
@@ -406,22 +457,6 @@ export function driveCourse(world: World, m: Mission, spec: CarSpec, limit = 420
     if (event?.kind === "finish") return result(null);
     if (event?.kind === "lost") return result(`lost the way to gate ${run.next + 1}`);
     if (car.stuck) return result("hung up on a boulder");
-    if (event?.kind === "gate") {
-      tries = 0;
-      if (!plan()) return result(`no way through to gate ${run.next + 1}`);
-    } else if (backing <= 0 && offLine(from, aim, car.x, car.z) > 12 && !plan()) {
-      // Slid off its way: find another from where it is.
-      return result(`no way on to gate ${run.next + 1}`);
-    }
-    // Every couple of seconds: has it got anywhere?
-    if (t - check.t > 2.5) {
-      if (backing <= 0 && Math.hypot(car.x - check.x, car.z - check.z) < 2) {
-        if (++tries > 8) return result(`blocked short of gate ${run.next + 1}`);
-        backing = 1.5;
-        blocked = true;
-      }
-      check = { x: car.x, z: car.z, t };
-    }
   }
   return result(`out of time short of gate ${run.next + 1}`);
 }

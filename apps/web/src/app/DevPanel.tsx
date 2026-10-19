@@ -61,6 +61,8 @@ export type DevControls = {
   findAll(): void;
   colliders(on: boolean): void;
   stuck(on: boolean): void;
+  /** Drives a course or a convoy that's under way, the sweep's bot at the wheel. */
+  autopilot(on: boolean): void;
   /**
    * Sweeps the world the truck is in, as built, every model's colliders in: every place
    * the game puts a truck down has room for every rig, and a bot can drive every course
@@ -87,6 +89,7 @@ export function DevPanel({ dev, vehicle, loadout, onClose }: { dev: DevControls;
   const [said, setSaid] = useState<string | null>(null);
   const [colliders, setColliders] = useState(false);
   const [stuck, setStuck] = useState(false);
+  const [autopilot, setAutopilot] = useState(false);
   const [busy, setBusy] = useState(false);
   /** The sweep: how far through it is while it runs, and what it found. */
   const [checking, setChecking] = useState<string | null>(null);
@@ -105,6 +108,7 @@ export function DevPanel({ dev, vehicle, loadout, onClose }: { dev: DevControls;
   useEffect(() => () => {
     dev.colliders(false);
     dev.stuck(false);
+    dev.autopilot(false);
   }, [dev]);
 
   const blocked = dev.blocked();
@@ -296,6 +300,18 @@ export function DevPanel({ dev, vehicle, loadout, onClose }: { dev: DevControls;
                 }}
               />
               Rocks can catch the truck, as signed in
+            </label>
+            <label className="mt-1 flex items-center gap-2">
+              <input
+                type="checkbox"
+                checked={autopilot}
+                onChange={(e) => {
+                  letGo(e);
+                  setAutopilot(e.target.checked);
+                  dev.autopilot(e.target.checked);
+                }}
+              />
+              Drive courses for me, once started
             </label>
 
             <button

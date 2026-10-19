@@ -30,6 +30,10 @@ It stays open while you drive.
   drawn, or a building with no wall, shows at a glance.
 - **Rocks can catch the truck, as signed in**: single player can't get hung up on a
   boulder (ADR 0021); this lets it, to test that. Jumping anywhere frees it.
+- **Drive courses for me, once started**: the sweep's bot takes the wheel for a course,
+  a convoy or a race once it's under way (`createPilot` in `dev.ts`), and lets go with a
+  line saying why if it can't get on. For trying a course end to end, and convoys and
+  races across two tabs, where nobody can hold a key down in both.
 - **Two drivers, in two tabs**: reloads this tab and opens another as two drivers in
   this browser (`?net=local`), with no account. That's how to test friends, chat at the
   café, convoys, races, the winch and BBB's tow.
