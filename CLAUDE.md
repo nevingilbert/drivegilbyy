@@ -203,8 +203,9 @@ Next.js (App Router) + TypeScript + Tailwind, on Vercel free tier, plus one free
 - `pnpm typecheck` — tsc --noEmit
 - `pnpm test` — vitest
 - In `pnpm dev`, the backtick key opens the dev panel: any world, anywhere in it, any rig,
-  the clock and the tide, colliders shown, two drivers in two tabs, and a sweep of the
-  world as built. No sign-in. Never in a production build. See `docs/dev-panel.md`.
+  the clock and the tide, colliders shown, two drivers in two tabs, an autopilot that
+  drives a course, convoy or race once it's started, and a sweep of the world as built.
+  No sign-in. Never in a production build. See `docs/dev-panel.md`.
 
 ## Conventions
 
