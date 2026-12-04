@@ -14,10 +14,10 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Gilbyy",
+  title: "DriveGilbyy",
   description: "A little driving game. Load it up and drive around.",
   // Added to a home screen, it opens full screen like an app, the status bar over the sky.
-  appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: "Gilbyy" },
+  appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: "DriveGilbyy" },
 };
 
 // Edge to edge on every phone, the iPhone Duo open or shut included: the world runs under
