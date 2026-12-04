@@ -7,12 +7,14 @@ This document captures the technical decisions and the constraints that drove th
 - **Frontend & SSR:** Next.js (App Router) + TypeScript.
 - **Styling:** Tailwind CSS.
 - **Hosting:** Vercel free tier (Hobby), one project per app.
-- **Domain:** gilbyy.com — the only paid line item. The landing page is the apex;
-  each level gets a subdomain.
+- **Domain:** gilbyy.com — the only paid line item. DNS is on Cloudflare. The apex is
+  the portfolio (repo `gilbyy`); this game is at drive.gilbyy.com, and each app gets a
+  subdomain.
 - **CI:** GitHub Actions (free tier).
 
-This repo builds **gilbyy.com**, which is a driving game and nothing else (see
-`decisions/0004-gilbyy-is-just-a-driving-game.md`). Its only links out are four
+This repo builds **drive.gilbyy.com**, which is a driving game and nothing else (see
+`decisions/0004-gilbyy-is-just-a-driving-game.md`, and `0026-drive-gilbyy-com.md` for the
+move off the apex). Its only links out are four
 easter-egg buildings (`decisions/0012-easter-egg-buildings.md`). Since
 2026-10-07 it can also sign you in, to save progress and share the valley with other
 players, on one free Supabase project (see
@@ -380,19 +382,20 @@ To do it again from nothing:
 3. Realtime → Settings: turn **off** "Allow public access", so only signed-in players
    can join the private `world`, `convoy:` and `chat:` channels. A signed-out client then
    gets `PrivateOnly` on any public channel.
-4. Authentication → URL Configuration: Site URL `https://gilbyy.com`, and these
+4. Authentication → URL Configuration: Site URL `https://drive.gilbyy.com`, and these
    redirect URLs:
-   - `https://gilbyy.com/**` and `https://www.gilbyy.com/**` (`www` serves the site
-     itself rather than redirecting, so a sign-in started there comes back there);
+   - `https://drive.gilbyy.com/**`;
+   - until gilbyy.com moves to the portfolio, also `https://gilbyy.com/**` and
+     `https://www.gilbyy.com/**`;
    - `http://localhost:3000/**`;
-   - `https://gilbyy-*-nevin-gilbert-s-projects.vercel.app/**`, which covers both
-     shapes of preview URL (`gilbyy-<hash>-…` and `gilbyy-web-git-<branch>-…`).
+   - `https://drivegilbyy-*-nevin-gilbert-s-projects.vercel.app/**`, which covers both
+     shapes of preview URL (`drivegilbyy-<hash>-…` and `drivegilbyy-git-<branch>-…`).
 5. Authentication → Sign In / Providers → Google, with a Google Cloud OAuth client
    (type *Web application*; the one in use is "gilbyy world" in the `gilbyy-projects`
    Google Cloud project) whose only redirect URI is
    `https://<ref>.supabase.co/auth/v1/callback`. The game offers no other way in, so
    the Email provider on that same page can be turned off.
-6. In the Vercel project `gilbyy-web`, add `NEXT_PUBLIC_SUPABASE_URL` and
+6. In the Vercel project `drivegilbyy`, add `NEXT_PUBLIC_SUPABASE_URL` and
    `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (the `sb_publishable_…` key, never the secret
    one) for Production and Preview. Locally, put the same two in `apps/web/.env.local`.
 
@@ -408,16 +411,17 @@ Vercel Hobby, **one project per app**:
 
 | Vercel project | Repo | Domain |
 | --- | --- | --- |
-| `gilbyy-web` | `gilbyy` | `gilbyy.com`, `www.gilbyy.com` |
+| `drivegilbyy` | `drivegilbyy` | `drive.gilbyy.com` (and `gilbyy.com`, `www.gilbyy.com` until the portfolio takes them) |
 | `friendlybets` | `friendlybets` | `bets.gilbyy.com` |
 | `wellness-planner` | `wellness-planner` | `meals.gilbyy.com` |
 | `beeriokart-dashboard` | `beeriokart-dashboard` | `karts.gilbyy.com` |
 | `times-tables` | `times-tables` | `times.gilbyy.com` |
 
-Subdomains need no code changes — no `basePath`, no rewrites. Point gilbyy.com's
-nameservers at Vercel (or buy the domain through Vercel), then add the hostname in each
-project's Settings → Domains and the DNS is written automatically. If DNS stays
-elsewhere, each subdomain is a `CNAME` to `cname.vercel-dns.com`.
+Subdomains need no code changes — no `basePath`, no rewrites. gilbyy.com's DNS is on
+Cloudflare, so a new subdomain takes two steps: add the hostname in the project's
+Settings → Domains, then add a `CNAME` in Cloudflare to the target Vercel shows (for
+example `<hash>.vercel-dns-017.com`), proxy status **DNS only**. The certificate follows
+in a few minutes.
 
 Production deploys from `main`. Preview deploys from every PR (free). Environment
 variables live in Vercel project settings; nothing real in the repo.
@@ -535,9 +539,10 @@ that repo's problem, not this one's.
 1. Create a **new repo** for it. It is its own app, not a folder in this one.
 2. Build it, with whatever stack suits it. It does not have to match this one.
 3. Deploy it as its own Vercel project.
-4. Add `<name>.gilbyy.com` in that project's Settings → Domains.
+4. Add `<name>.gilbyy.com` in that project's Settings → Domains, and its `CNAME` in
+   Cloudflare (DNS only).
 5. Add a row to the hosting table above.
 
-Do **not** add it to the game as a menu entry or a marked destination. gilbyy.com is
+Do **not** add it to the game as a menu entry or a marked destination. The game is
 not a menu — see `decisions/0004-gilbyy-is-just-a-driving-game.md`. A hidden building
 with a card is allowed, under the rules in `decisions/0012-easter-egg-buildings.md`.

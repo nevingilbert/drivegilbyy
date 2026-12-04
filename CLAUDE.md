@@ -4,7 +4,7 @@ This file orients Claude Code (and Cowork) when working in this repo. Read this 
 
 ## What this project is
 
-Gilbyy is a **driving game** at gilbyy.com. You load the site and drive a 4x4 around a
+DriveGilbyy is a **driving game** at drive.gilbyy.com (ADR 0026; it was at gilbyy.com until 2026-12-04, and the repo was called `gilbyy`). You load the site and drive a 4x4 around a
 low-poly 3D valley: rivers, a railway, snow country, day and night, garages that sell
 rigs and parts for the miles you drive, optional missions, and a map you uncover as you
 go. With no sign-in it is single player and nothing is saved. Signed in, progress
@@ -48,8 +48,8 @@ deliberately don't. The game went 3D on 2026-10-06; see
 `docs/decisions/0005-go-3d-with-threejs.md`.
 
 `friendlybets`, `wellness-planner` and `beeriokart-dashboard` are separate repos that
-happen to share the gilbyy.com domain via subdomains. If a request is about one of those
-apps, you are in the wrong repo.
+happen to share the gilbyy.com domain via subdomains. gilbyy.com itself is the portfolio,
+which is the repo `gilbyy` now. If a request is about one of those, you are in the wrong repo.
 
 ## Layout
 
@@ -226,7 +226,7 @@ This project has a hard "no spending money" constraint except for the gilbyy.com
 
 - Don't commit `.env` or any secret. Use `.env.local` (gitignored).
 - Don't add a paid service without explicit confirmation.
-- Don't add links, menus, or navigation to the other apps. gilbyy.com is a game, not a launcher. The four easter-egg cards (ADR 0012) are the only links out; don't put those buildings on the map or the compass, or pay for finding them. They are counted, as "easter eggs found", once you've looked inside (ADR 0016).
+- Don't add links, menus, or navigation to the other apps. drive.gilbyy.com is a game, not a launcher. The four easter-egg cards (ADR 0012) are the only links out; don't put those buildings on the map or the compass, or pay for finding them. They are counted, as "easter eggs found", once you've looked inside (ADR 0016).
 - Don't let the client write progress directly. Every change to miles, purchases and friendships goes through a checked `security definer` function in `supabase/migrations/`; keep prices and mission payouts in sync with `shop.ts`/`missions.ts`/`island.ts`/`city.ts`/`vegas.ts`/`japan.ts`, and how many can drive a convoy with `CONVOY_MAX` (`shop.test.ts` enforces both). Every course's `min_seconds` follows `TOO_QUICK` in `missions.ts`, a tenth over the quickest rig's top speed: a new, quicker rig means a migration that redoes them all (ADR 0023). Only the publishable key ever reaches the browser.
 - Don't move what's already in the valley when adding a course. New courses are planned after the older ones, the easter eggs and the airstrip (`planMore()` in `missions.ts`), and `courses.test.ts` pins where those are (ADR 0019).
 - Don't let the client say which world it's in. A flight, a train ride, a crossing or a helicopter ride goes through `fly()`, which takes the fare and only goes where a plane, the train, the ferry or the helicopter does; the fares live in `worlds.ts` and `public.worlds`, the ways between worlds in `worlds.ts`'s `ROUTES` and `public.routes`, and what's sold in one world only in `vehicles.ts` and `shop_items.world` (`flight.test.ts` holds all three together). A course is paid only in the world it's in (`missions.world`, `decisions/0018-honest-crews.md`). The valley's airstrip is hidden: don't put it on the compass (a player's own pin, which can go anywhere, is theirs to put there). It is counted ("0/1 airport found"), so players know to look for one, and goes on the map once found (ADR 0016).
@@ -290,4 +290,4 @@ The app is one static page. The game is 3D on three.js (since 2026-10-06), and s
   the minimap grow on one. Upright, the camera's view widens (`screen.ts`) and the garage's menu is a sheet
   along the bottom. Added to a home screen it opens full screen. Client only; no migration.
 
-The online half is connected (2026-10-07): the Supabase project `gilbyy` has every migration in `supabase/migrations/` (the convoy and race ones since 2026-10-08), Google sign-in works, and the whole list (name, tent, seeing each other, friending at the café, chat, leaderboard, a purchase and a mission payout that persist) was played from two browsers. It was merged to `main` the same day, so gilbyy.com offers sign-in. The convoy and the race were merged to `main` and went live on 2026-10-08; the database tests pass against the live project, but neither has been played signed in from two accounts yet. A tab left hidden for five minutes, or untouched for fifteen, gives its tent back and takes one again on return. Sign-in is Google only; the email-link option was removed because Supabase's built-in mailer only reaches members of the Supabase org. Real-device frame rate is still unmeasured. See `docs/roadmap.md`, and always check `docs/sessions/` for the most recent checkpoint before starting.
+The online half is connected (2026-10-07): the Supabase project `drivegilbyy` (named `gilbyy` until 2026-12-04; same ref) has every migration in `supabase/migrations/` (the convoy and race ones since 2026-10-08), Google sign-in works, and the whole list (name, tent, seeing each other, friending at the café, chat, leaderboard, a purchase and a mission payout that persist) was played from two browsers. It was merged to `main` the same day, so gilbyy.com offers sign-in. The convoy and the race were merged to `main` and went live on 2026-10-08; the database tests pass against the live project, but neither has been played signed in from two accounts yet. A tab left hidden for five minutes, or untouched for fifteen, gives its tent back and takes one again on return. Sign-in is Google only; the email-link option was removed because Supabase's built-in mailer only reaches members of the Supabase org. Real-device frame rate is still unmeasured. See `docs/roadmap.md`, and always check `docs/sessions/` for the most recent checkpoint before starting.

@@ -3,6 +3,10 @@
 Path from where we are to "gilbyy.com live, with the apps hanging off it as
 subdomains." Update the **You are here** marker as you progress.
 
+> **Since 2026-12-04** the game is DriveGilbyy at drive.gilbyy.com, and this repo is
+> `drivegilbyy` (`decisions/0026`). Mentions of gilbyy.com below are from when the game
+> was at the apex.
+
 > **You are here:** Phase C, the game. 3D on three.js since 2026-10-06
 > (`decisions/0005`, `0006`). On 2026-10-07 came accounts, the shared valley and a shop
 > (`decisions/0007`): a 6 km map with a snow plateau, a 30-tent campground and a café,

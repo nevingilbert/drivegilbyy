@@ -1,6 +1,6 @@
 # Vision
 
-Gilbyy is a driving game at gilbyy.com. You load the site and drive a 4x4 around a
+DriveGilbyy is a driving game at drive.gilbyy.com. You load the site and drive a 4x4 around a
 low-poly valley, alone or, signed in, alongside everyone else who's on. That is the
 whole thing.
 

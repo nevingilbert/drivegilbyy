@@ -4,7 +4,8 @@ Date: 2026-08-28
 Status: Accepted. Narrows `0003-levels-as-standalone-apps.md`, which still assumed the
 landing page would navigate to the levels. Since 2026-10-08,
 `0012-easter-egg-buildings.md` allows four hidden buildings that link out; everything
-else here stands.
+else here stands. Since 2026-12-04 the game is at drive.gilbyy.com rather than the apex
+(`0026-drive-gilbyy-com.md`); it is still just a driving game.
 
 ## Context
 
