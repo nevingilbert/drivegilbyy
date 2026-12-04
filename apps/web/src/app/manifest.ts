@@ -4,8 +4,8 @@ import { PALETTE } from "./palette";
 /** Added to a home screen, the game opens on its own, full screen, in whichever way the phone is held. */
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Gilbyy",
-    short_name: "Gilbyy",
+    name: "DriveGilbyy",
+    short_name: "DriveGilbyy",
     description: "A little driving game. Load it up and drive around.",
     start_url: "/",
     display: "fullscreen",
