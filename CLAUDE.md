@@ -189,6 +189,7 @@ which is the repo `gilbyy` now. If a request is about one of those, you are in t
   - `art-direction.md` — **the visual brief: a lightweight Over the Hill. Read before any visual change.**
   - `roadmap.md` — phased plan from skeleton to live site, with a "you are here" marker
   - `architecture.md` — the how (stack, hosting, subdomains, deploy, free-tier rules)
+  - `followups.md` — game work that's agreed but not started (smaller maps, removing the buildings that link out)
   - `decisions/` — short ADRs for non-obvious choices ("why X over Y")
   - `sessions/` — checkpoint files written at the end of each session
 - `.claude/commands/` — project-scoped slash commands
