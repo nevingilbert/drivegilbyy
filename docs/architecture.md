@@ -385,8 +385,6 @@ To do it again from nothing:
 4. Authentication → URL Configuration: Site URL `https://drive.gilbyy.com`, and these
    redirect URLs:
    - `https://drive.gilbyy.com/**`;
-   - until gilbyy.com moves to the portfolio, also `https://gilbyy.com/**` and
-     `https://www.gilbyy.com/**`;
    - `http://localhost:3000/**`;
    - `https://drivegilbyy-*-nevin-gilbert-s-projects.vercel.app/**`, which covers both
      shapes of preview URL (`drivegilbyy-<hash>-…` and `drivegilbyy-git-<branch>-…`).
@@ -411,7 +409,8 @@ Vercel Hobby, **one project per app**:
 
 | Vercel project | Repo | Domain |
 | --- | --- | --- |
-| `drivegilbyy` | `drivegilbyy` | `drive.gilbyy.com` (and `gilbyy.com`, `www.gilbyy.com` until the portfolio takes them) |
+| `gilbyy` | `gilbyy` (the portfolio; `main` deploys) | `gilbyy.com`, `www.gilbyy.com` |
+| `drivegilbyy` | `drivegilbyy` | `drive.gilbyy.com` |
 | `friendlybets` | `friendlybets` | `bets.gilbyy.com` |
 | `wellness-planner` | `wellness-planner` | `meals.gilbyy.com` |
 | `beeriokart-dashboard` | `beeriokart-dashboard` | `karts.gilbyy.com` |
