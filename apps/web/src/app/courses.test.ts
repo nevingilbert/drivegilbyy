@@ -96,6 +96,8 @@ describe("the courses", () => {
 
   // New courses are laid out round what was there (ADR 0019): the thirteen older ones, the
   // easter eggs and the airstrip must stay exactly where players have already found them.
+  // The easter eggs are gone (ADR 0027), but the airstrip and the newer courses were placed
+  // round their spots, so those spots are still chosen and must not move either.
   it("leave the older courses, the easter eggs and the airstrip where they were", () => {
     const at = (p: { x: number; z: number }) => [Math.round(p.x), Math.round(p.z)];
     expect(world.missions.slice(0, 13).map((m) => [m.id, ...at(m.start)])).toEqual([
@@ -104,7 +106,8 @@ describe("the courses", () => {
       ["deep-woods", 740, 1700], ["southern-shore", 111, 1122], ["high-ridge", -710, 1850], ["snowfield", -280, -1540],
       ["far-bank", 868, -478],
     ]);
-    expect(world.landmarks.map((l) => [l.kind, ...at(l)])).toEqual([["school", -1520, -560], ["casino", -230, 1480], ["bank", 1450, 1150], ["church", 10, 2170]]);
+    // The school's, the casino's, the bank's and the church's.
+    expect(world.eggSites.map(at)).toEqual([[-1520, -560], [-230, 1480], [1450, 1150], [10, 2170]]);
     expect(at(world.airport)).toEqual([1240, -280]);
     expect(island.missions.slice(0, 3).map((m) => [m.id, ...at(m.start)])).toEqual([["beach-run", -1477, 208], ["dune-dash", -1025, -691], ["jungle-loop", -426, 323]]);
   });
@@ -129,7 +132,7 @@ describe("the courses", () => {
       }
       for (const p of mine) {
         expect(fieldDist(world.airport, p.x, p.z), m.id).toBeGreaterThan(500);
-        for (const l of world.landmarks) expect(Math.hypot(l.x - p.x, l.z - p.z), `${m.id} and the ${l.kind}`).toBeGreaterThan(250);
+        for (const l of world.eggSites) expect(Math.hypot(l.x - p.x, l.z - p.z), `${m.id} and an easter egg's spot`).toBeGreaterThan(250);
       }
     }
   });

@@ -34,11 +34,10 @@ entire product.
 
 It is not a hub, a menu, or a launcher. See `docs/vision.md` and
 `docs/decisions/0004-gilbyy-is-just-a-driving-game.md` — this has been misunderstood
-repeatedly, so treat it as a hard constraint rather than a preference. The one
-exception is four easter-egg buildings (a bank, a church, a school, a casino) hidden in
-the valley, each with a card that links to one of the owner's other projects (ADR
-0012). They are not on the map, pay nothing, and are the only links out. Looking
-inside one counts it as found (ADR 0016).
+repeatedly, so treat it as a hard constraint rather than a preference. It links to
+nothing: the four easter-egg buildings that linked to the owner's other projects (ADR
+0012) were taken out on 2026-12-04, because the portfolio at gilbyy.com shows those
+apps now (ADR 0027).
 
 **The look and feel to aim for is a lightweight version of _Over the Hill_**, the indie
 driving game: a few saturated colours held together by warm haze, a low sun, calm and
@@ -85,9 +84,10 @@ which is the repo `gilbyy` now. If a request is about one of those, you are in t
       line a train leaves on (ADR 0022). `rail-trip.ts`: the train trip as a film, like
       the flight's.
     - `places.ts`: things to find, world by world (garages, the café, the airstrip, the
-      station, the easter eggs), and how they're counted (ADR 0008, ADR 0016, ADR 0022).
-    - `landmarks.ts`: the four easter-egg buildings, what each card says and links to,
-      and where they stand (ADR 0012).
+      station), and how they're counted (ADR 0008, ADR 0016, ADR 0022).
+    - `egg-sites.ts`: where the four easter-egg buildings stood. They're gone (ADR
+      0027), but the airstrip and the newer courses were planned round these spots, so
+      they're still chosen and must not move.
     - `worlds.ts`: the worlds there are (the valley, the island, San Francisco, Las Vegas
       and Japan), what the trip to each costs, and what goes where: the plane, the train,
       the ferry, the helicopter (ADR 0014, 0022, 0023, 0024).
@@ -157,7 +157,7 @@ which is the repo `gilbyy` now. If a request is about one of those, you are in t
     - Vehicles: `car-model.ts` with `vehicle-models.ts`, and `remote.ts` for other
       players' trucks.
     - Buildings: `garages.ts`, `campground-model.ts`, `coffee-shop-model.ts`,
-      `landmark-models.ts` (the bank, church, school and casino), `showroom.ts` (the
+      `showroom.ts` (the
       garage interior).
     - Flying: `airport-model.ts` (runway, lights, terminal), `plane-model.ts` (the jet and
       its ramp).
@@ -227,9 +227,9 @@ This project has a hard "no spending money" constraint except for the gilbyy.com
 
 - Don't commit `.env` or any secret. Use `.env.local` (gitignored).
 - Don't add a paid service without explicit confirmation.
-- Don't add links, menus, or navigation to the other apps. drive.gilbyy.com is a game, not a launcher. The four easter-egg cards (ADR 0012) are the only links out; don't put those buildings on the map or the compass, or pay for finding them. They are counted, as "easter eggs found", once you've looked inside (ADR 0016).
+- Don't add links, menus, or navigation to the other apps. drive.gilbyy.com is a game, not a launcher, and it has no links out at all since ADR 0027 took out the four easter-egg cards. The portfolio at gilbyy.com is where the other apps are shown.
 - Don't let the client write progress directly. Every change to miles, purchases and friendships goes through a checked `security definer` function in `supabase/migrations/`; keep prices and mission payouts in sync with `shop.ts`/`missions.ts`/`island.ts`/`city.ts`/`vegas.ts`/`japan.ts`, and how many can drive a convoy with `CONVOY_MAX` (`shop.test.ts` enforces both). Every course's `min_seconds` follows `TOO_QUICK` in `missions.ts`, a tenth over the quickest rig's top speed: a new, quicker rig means a migration that redoes them all (ADR 0023). Only the publishable key ever reaches the browser.
-- Don't move what's already in the valley when adding a course. New courses are planned after the older ones, the easter eggs and the airstrip (`planMore()` in `missions.ts`), and `courses.test.ts` pins where those are (ADR 0019).
+- Don't move what's already in the valley when adding a course. New courses are planned after the older ones, the easter eggs' spots (`egg-sites.ts`; the buildings are gone, ADR 0027) and the airstrip (`planMore()` in `missions.ts`), and `courses.test.ts` pins where those are (ADR 0019).
 - Don't let the client say which world it's in. A flight, a train ride, a crossing or a helicopter ride goes through `fly()`, which takes the fare and only goes where a plane, the train, the ferry or the helicopter does; the fares live in `worlds.ts` and `public.worlds`, the ways between worlds in `worlds.ts`'s `ROUTES` and `public.routes`, and what's sold in one world only in `vehicles.ts` and `shop_items.world` (`flight.test.ts` holds all three together). A course is paid only in the world it's in (`missions.world`, `decisions/0018-honest-crews.md`). The valley's airstrip is hidden: don't put it on the compass (a player's own pin, which can go anywhere, is theirs to put there). It is counted ("0/1 airport found"), so players know to look for one, and goes on the map once found (ADR 0016).
 - Don't make sign-in required. Single player with no account must keep working, and say clearly that nothing is saved.
 - Don't reach for a game engine, a physics engine, react-three-fiber or a post-processing stack. three.js is the one rendering dependency (ADR 0005); the physics is ours and stays a pure, tested function. Anything more needs its own ADR.
@@ -267,7 +267,7 @@ The app is one static page. The game is 3D on three.js (since 2026-10-06), and s
 - a map with fog of war, where the garages and café you've found stay marked and are counted (ADR 0008), and signed in the cleared fog is saved too (ADR 0013);
 - achievements for the first garage and the café, shown on the leaderboard (ADR 0009);
 - optional sign-in for saved progress, a shared valley, friends, chat and a leaderboard (ADR 0007);
-- since 2026-10-08: a bank, a church, a school and a casino hidden in the valley, each linking to one of the owner's other projects (ADR 0012).
+- from 2026-10-08 to 2026-12-04: a bank, a church, a school and a casino hidden in the valley, each linking to one of the owner's other projects (ADR 0012); taken out with their count, since the portfolio shows those apps now (ADR 0027).
 - since 2026-10-09: an airstrip hidden over the river, a flight for 150 miles each way (300 until later that day), and an island (beach, dunes, jungle, tents on the beach, one garage) where the Sandfly dune buggy is sold (ADR 0014). Its migration is on the live project and it was merged to `main` the same day. Nobody has flown signed in yet: the fare is more miles than any player has.
 - since 2026-10-09: two more garages on the island (the Dune Outpost, the Jungle Lodge), a café on its beach, three courses there (Beach Run, Dune Dash, Jungle Loop), and found-counts for the world you're in that also count its airstrip and, in the valley, the four easter eggs (found when you look inside), shown on the leaderboard too (ADR 0016). Merged to `main` as pull request 10, and `20261009230000_island_second_pass.sql` is on the live project.
 - since 2026-10-09: animals in both worlds, nine species, each browser simulating its own (ADR 0015). Client only; no migration.

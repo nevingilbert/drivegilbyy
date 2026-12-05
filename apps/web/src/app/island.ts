@@ -429,7 +429,7 @@ export function buildIsland(seed = 20261009): AirWorld {
     heights, water, forest, trackDist, riverDist, roadDist, siteDist, campDist, zone,
     snow: new Float32Array(ROW * ROW), ice: new Float32Array(ROW * ROW),
     track: NO_TRACK, rivers: [], roads: tracks, sites,
-    trees, bushes, rocks, missions, landmarks: [], courseDist, airport, station: null, dock, pad: null,
+    trees, bushes, rocks, missions, courseDist, airport, station: null, dock, pad: null,
     cafe, start, pitches: camp.pitches, camp: { ...camp.middle, heading: camp.heading },
     sea: true, mapSpan: (ISLAND.shore + 420) * 2,
     height: (x, z) => Math.max(ground(x, z), causewayTop(dock, x, z)), waterAt: () => sea, obstaclesNear: solid.near, limit: WORLD.limit,

@@ -11,7 +11,6 @@ import { buildCausewayDressing, buildFerry } from "./ferry-model";
 import { standPose, type Frame } from "./flight";
 import { hookOf, parked, type HeliFrame } from "./heli";
 import { buildHeli, buildPadMarks } from "./heli-model";
-import { buildLandmark } from "./landmark-models";
 import { buildGarage, isShared, type Circle, type GarageModel } from "./garages";
 import { islandFire } from "./island";
 import { buildFinishArch, buildGate, buildStartArch, type GateState } from "./mission-models";
@@ -200,19 +199,6 @@ function placeCamp(world: World, windows: THREE.Material, glow: THREE.Material) 
   }
   world.addObstacles(colliders);
   return { group, cafe };
-}
-
-/** The bank, the church, the schoolhouse and the casino, and where to stop in front of each (ADR 0012). */
-function placeLandmarks(world: World, windows: THREE.Material, glow: THREE.Material) {
-  const group = new THREE.Group();
-  const colliders: Obstacle[] = [];
-  const place = placer(world, group, colliders);
-  const doors = world.landmarks.map((l) => {
-    const model = buildLandmark(l.kind, windows, glow);
-    return { kind: l.kind, ...place(model.object, model.colliders, l.x, l.z, l.rot, l.y)(0, model.stopZ) };
-  });
-  world.addObstacles(colliders);
-  return { group, doors };
 }
 
 /** The airstrip's runway, lights and terminal (ADR 0014), where there is one. The plane is the view's, not the world's. */
@@ -450,7 +436,6 @@ export function createView(canvas: HTMLCanvasElement, first: World, vehicle: Veh
     const sites = placeGarages(world, windows);
     const camp = placeCamp(world, windows, embers);
     const courses = placeMissions(world, lamps);
-    const landmarks = placeLandmarks(world, windows, embers);
     const airport = placeAirport(world, windows, lamps);
     const station = placeStation(world, windows, lamps);
     const town = city ? placeCity(city, windows, lamps, cityUniforms) : null;
@@ -469,7 +454,7 @@ export function createView(canvas: HTMLCanvasElement, first: World, vehicle: Veh
       terrain.object, grass.object, water.object,
       buildTrees(world.trees, (x, z) => sampleGrid(world.snow, x, z)),
       buildBushes(world.bushes, bushTones), buildRocks(world.rocks),
-      sites.group, camp.group, courses.group, landmarks.group, airport.group, station.group, dock, wildlife.object,
+      sites.group, camp.group, courses.group, airport.group, station.group, dock, wildlife.object,
     );
     if (railway) group.add(railway.object);
     if (town) group.add(town.group);
@@ -486,7 +471,7 @@ export function createView(canvas: HTMLCanvasElement, first: World, vehicle: Veh
       streets?.dispose();
       release(group, (m) => kept.has(m) || isShared(m), keptGeometry);
     }
-    return { world, terrain, grass, water, railway, sites, camp, courses, landmarks, airport, station, town, strip, nippon, wildlife, remotes, dispose };
+    return { world, terrain, grass, water, railway, sites, camp, courses, airport, station, town, strip, nippon, wildlife, remotes, dispose };
   }
 
   let world = first;
@@ -1071,9 +1056,6 @@ export function createView(canvas: HTMLCanvasElement, first: World, vehicle: Veh
     /** Where friends meet. Only the valley has one. */
     get cafe() {
       return stage.camp.cafe;
-    },
-    get landmarks() {
-      return stage.landmarks.doors;
     },
     get remotes() {
       return stage.remotes;

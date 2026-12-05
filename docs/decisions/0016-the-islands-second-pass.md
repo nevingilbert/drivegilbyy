@@ -2,7 +2,8 @@
 
 Date: 2026-10-09
 Status: Accepted. Reverses one line of `0012` (the easter eggs are now counted) and one
-of `0014` (an airstrip is now a counted place). Changes `0008` (counts are per world).
+of `0014` (an airstrip is now a counted place). The easter eggs and their count are gone
+since `0027`. Changes `0008` (counts are per world).
 Numbered 0016 because 0015 is the stuck-and-winch decision, built the same day on
 another branch.
 

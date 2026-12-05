@@ -284,20 +284,21 @@ update public.profiles set discovered = '{garage:workshop,garage:barn,garage:quo
 reset role;
 select pg_temp.check((select cardinality(discovered) from public.profiles where id::text like '%00000000000a') = 2, 'players cannot write what they have found');
 
--- Places are counted world by world, and an airstrip and an easter egg are places too (ADR 0016).
+-- Places are counted world by world, and an airstrip is a place too (ADR 0016). The easter eggs
+-- were places until ADR 0027 took them out.
 select pg_temp.as_player('a');
 set role authenticated;
 select pg_temp.check((select cardinality(discovered) from public.discover('airport:valley')) = 3, 'finding the airstrip is recorded');
-select pg_temp.check((select cardinality(discovered) from public.discover('egg:bank')) = 4, 'and so is looking inside an easter egg');
-select pg_temp.check((select cardinality(discovered) from public.discover('garage:shack')) = 5, 'and a garage on the island');
-select pg_temp.check((select cardinality(discovered) from public.discover('cafe:beach')) = 6, 'and the island''s café');
-select pg_temp.check((select garages = 1 and cafes = 1 and airports = 1 and eggs = 1 from public.leaderboard() where is_me),
+select pg_temp.refused($$ select public.discover('egg:bank') $$, 'no such place', 'an easter egg is not a place any more');
+select pg_temp.check((select cardinality(discovered) from public.discover('garage:shack')) = 4, 'and a garage on the island');
+select pg_temp.check((select cardinality(discovered) from public.discover('cafe:beach')) = 5, 'and the island''s café');
+select pg_temp.check((select garages = 1 and cafes = 1 and airports = 1 from public.leaderboard() where is_me),
   'with no world named, the leaderboard counts the world you are in');
-select pg_temp.check((select garages = 1 and cafes = 1 and airports = 0 and eggs = 0 from public.leaderboard('island') where is_me),
+select pg_temp.check((select garages = 1 and cafes = 1 and airports = 0 from public.leaderboard('island') where is_me),
   'asked for the island, it counts only what is there');
-select pg_temp.check((select garages = 0 and cafes = 0 and airports = 0 and eggs = 0 from public.leaderboard('island') where not is_me), 'for your friend too');
+select pg_temp.check((select garages = 0 and cafes = 0 and airports = 0 from public.leaderboard('island') where not is_me), 'for your friend too');
 select pg_temp.check((select count(*) from public.leaderboard('island')) = 2, 'and is still you and your friends only');
-select pg_temp.check((select balance from public.profiles where id = (select auth.uid())) = (select balance from public.discover('egg:church')), 'finding pays nothing');
+select pg_temp.check((select balance from public.profiles where id = (select auth.uid())) = (select balance from public.discover('station:valley')), 'finding pays nothing');
 reset role;
 select pg_temp.check((select count(*) from public.missions where id in ('beach-run', 'dune-dash', 'jungle-loop') and world = 'island') = 3, 'the island has its first three courses');
 select pg_temp.check((select count(*) filter (where crew = 1) = 10 and count(*) filter (where crew > 1) = 10 from public.missions where world = 'valley'),

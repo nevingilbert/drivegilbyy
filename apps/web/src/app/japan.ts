@@ -468,7 +468,7 @@ export function buildJapan(seed = 20261024): JapanWorld {
     heights, water, forest: new Float32Array(ROW * ROW), trackDist: far(), riverDist: far(), roadDist, siteDist, campDist, zone,
     snow, ice: new Float32Array(ROW * ROW),
     track: NO_TRACK, rivers: [], roads: [], sites,
-    trees, bushes, rocks, missions, landmarks: [], courseDist, airport: null, station: null, dock: null, pad,
+    trees, bushes, rocks, missions, courseDist, airport: null, station: null, dock: null, pad,
     cafe, start, pitches: camp.pitches, camp: { ...campCentre, heading: campHeading },
     sea: true, mapSpan: (JAPAN.shore + 420) * 2,
     height: ground, waterAt: (x, z) => sampleGrid(water, x, z),

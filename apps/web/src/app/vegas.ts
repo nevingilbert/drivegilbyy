@@ -676,7 +676,7 @@ export function buildVegas(seed = 20261023): VegasWorld {
     heights, water, forest: new Float32Array(ROW * ROW), trackDist: far(), riverDist: far(), roadDist, siteDist, campDist, zone,
     snow: new Float32Array(ROW * ROW), ice: new Float32Array(ROW * ROW),
     track: NO_TRACK, rivers: [], roads: [], sites,
-    trees, bushes, rocks, missions, landmarks: [], courseDist, airport: null, station: null, dock, pad,
+    trees, bushes, rocks, missions, courseDist, airport: null, station: null, dock, pad,
     cafe, start, pitches: camp.pitches, camp: { ...campCentre, heading: campHeading },
     sea: false, mapSpan: WORLD.limit * 2.1,
     height: (x, z) => Math.max(ground(x, z), causewayTop(dock, x, z)), waterAt: (x, z) => sampleGrid(water, x, z),

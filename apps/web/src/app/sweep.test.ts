@@ -36,13 +36,12 @@ describe.each(IDS)("%s, swept", (id) => {
     world = undefined as unknown as World;
   });
 
-  it("names everywhere worth jumping to: the camp, each garage, the café, the way out, every course and easter egg", () => {
+  it("names everywhere worth jumping to: the camp, each garage, the café, the way out, and every course", () => {
     const names = devSpots(world).map((s) => s.name);
     expect(names[0]).toBe("Camp");
     expect(names.filter((n) => n.startsWith("Garage")).length).toBe(world.sites.length);
     expect(names).toContain("Café");
     expect(names.filter((n) => /^(Course|Convoy|Race): /.test(n)).length).toBe(world.missions.length);
-    expect(names.filter((n) => n.startsWith("Easter egg")).length).toBe(world.landmarks.length);
     expect(names.some((n) => /^(Airstrip|Station|Dock|Helipad)/.test(n))).toBe(true);
   });
 
