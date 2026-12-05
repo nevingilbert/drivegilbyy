@@ -1,8 +1,8 @@
 # 0012 — Four easter-egg buildings point at the owner's other projects
 
 Date: 2026-10-08
-Status: Accepted, except that the easter eggs are now counted once you look inside
-(`0016`); they still pay nothing and stay off the map. Supersedes the "no links, no proximity prompts" part of
+Status: Superseded by `0027-no-links-out.md` (2026-12-04): the buildings, their cards and
+their count are gone. Before that, `0016` counted them once you looked inside. Supersedes the "no links, no proximity prompts" part of
 `0004-gilbyy-is-just-a-driving-game.md`, narrowly. The rest of `0004` stands: gilbyy.com
 is still a driving game and still not a hub.
 

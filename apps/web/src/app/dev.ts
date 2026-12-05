@@ -36,7 +36,6 @@ export function devSpots(world: World): DevSpot[] {
   if (world.dock) out.push({ name: "Dock: out on the causeway", ...dockBoard(world.dock) });
   if (world.pad) out.push({ name: "Helipad", ...padBoard(world.pad) });
   for (const m of world.missions) out.push({ name: `${kindOf(m)}: ${m.name}`, x: m.start.x, z: m.start.z, heading: m.start.heading });
-  for (const l of world.landmarks) out.push({ name: `Easter egg: the ${l.kind}`, ...before(l.x, l.z, l.rot, 16) });
   return out;
 }
 

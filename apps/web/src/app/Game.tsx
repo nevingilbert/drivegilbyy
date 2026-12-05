@@ -17,17 +17,16 @@ import { BOARD_REACH as STATION_REACH } from "./station";
 import { GarageMenu, fmtMiles } from "./GarageMenu";
 import { currentGoal } from "./goals";
 import { buildWorldOf } from "./island";
-import { LANDMARKS, type LandmarkKind } from "./landmarks";
 import { createMap } from "./map";
 import { fmtAir, fmtTime, lineUpAlone, missionAt, startRun, tick, type Run } from "./mission-run";
 import { stackTags, type TagBox } from "./name-tags";
 import { CHAT_RANGE, LocalNet, MAX_CHAT, PoseGate, SupabaseNet, isAway, worldTopic, type Net, type NetHandlers, type Peer } from "./net";
-import { FrameMeter, FrameRate, LandmarkCard, Leaderboard, NamePanel, SignInPanel, SoloBanner, StarterPicker, TripCard, type FrameStats } from "./Panels";
+import { FrameMeter, FrameRate, Leaderboard, NamePanel, SignInPanel, SoloBanner, StarterPicker, TripCard, type FrameStats } from "./Panels";
 import { PALETTE } from "./palette";
 import { KEY_TURN, clampOrbit, dragOrbit, photoName, zoomOrbit, type Orbit } from "./photo";
 import { between, makeCar, noInput, step, yawRateOf, type Input } from "./physics";
 import { markFor, onPin, pinAt, reached, type Spot } from "./pin";
-import { PLACES, countFound, eggKey, foundLine } from "./places";
+import { PLACES, countFound, foundLine } from "./places";
 import { createView, type Film, type Garage, type Rope, type Shot, type TowDrawn } from "./scene";
 import { METRES_PER_MILE, STOCK_LOADOUT, itemKey, specFor, type Loadout } from "./shop";
 import { GARAGE_NAMES } from "./showroom";
@@ -128,8 +127,6 @@ type Prompt =
   /** At a start arch. `wait` is how many seconds until the tide lets it start (tide.ts): 0 for now, and for a course that needs no tide. */
   | { kind: "mission"; mission: Mission; wait: number }
   | { kind: "friend"; id: string; name: string; asked: boolean }
-  /** At the door of the bank, church, school or casino (ADR 0012). */
-  | { kind: "landmark"; id: LandmarkKind }
   /**
    * On the apron behind the plane's tail (ADR 0014), or beside the train's flat wagon (ADR
    * 0022). `wait` is how many seconds until the train's at the platform: 0 when it is.
@@ -264,7 +261,6 @@ export function Game() {
   const [naming, setNaming] = useState(false);
   const [signingIn, setSigningIn] = useState(false);
   const [board, setBoard] = useState(false);
-  const [visiting, setVisiting] = useState<LandmarkKind | null>(null);
   const [boarding, setBoarding] = useState<{ way: Way; to: WorldId } | null>(null);
   const [run, setRun] = useState<RunHud>(null);
   const [count, setCount] = useState<number | null>(null);
@@ -292,8 +288,8 @@ export function Game() {
   /** The dev panel's controls, which the loop hands over once it's running. Development builds only. */
   const [dev, setDev] = useState<DevControls | null>(null);
 
-  /** A panel up over the game: naming, signing in, the leaderboard, a landmark's card or a trip's. */
-  const panelOpen = naming || signingIn || board || visiting !== null || boarding !== null;
+  /** A panel up over the game: naming, signing in, the leaderboard or a trip's card. */
+  const panelOpen = naming || signingIn || board || boarding !== null;
   useEffect(() => {
     typingRef.current = typing;
     panelRef.current = panelOpen;
@@ -462,7 +458,6 @@ export function Game() {
     let gauge = 0;
     let flushClock = 0;
     let nearGarage = -1;
-    let landmarkHere: LandmarkKind | null = null;
     /**
      * Whether the truck is waiting behind the plane, or beside the train's flat wagon, where
      * E opens the trip's card; and if it's the train, how long until it's in (0 when it is).
@@ -636,7 +631,7 @@ export function Game() {
       pitches = world.pitches;
       moving = [];
       nearGarage = -1;
-      landmarkHere = friendHere = target = null;
+      friendHere = target = null;
       // The pin was a spot in the world just left.
       setPin(null);
       tripHere = null;
@@ -1082,13 +1077,6 @@ export function Game() {
         inputRef.current = noInput();
         boardingWay = tripHere.way;
         setBoarding({ way: tripHere.way, to });
-        return;
-      }
-      if (landmarkHere && !running && !convoys.state) {
-        inputRef.current = noInput();
-        // Looking inside is what finds an easter egg (ADR 0016). It pays nothing.
-        store.discover(eggKey(landmarkHere));
-        setVisiting(landmarkHere);
         return;
       }
       if (friendHere) befriend(friendHere.id);
@@ -2111,7 +2099,6 @@ export function Game() {
         : next.kind === "garage" ? `garage:${next.style}`
         : next.kind === "mission" ? `mission:${next.mission.id}:${next.wait > 0 ? tideLine(next.wait) : ""}`
         : next.kind === "convoy" ? `convoy:${next.lead}${next.rest}${next.act}`
-        : next.kind === "landmark" ? `landmark:${next.id}`
         : next.kind === "trip" ? `trip:${next.way}:${next.to}:${next.wait > 0 ? trainLine(next.wait) : ""}`
         : next.kind === "stuck" ? `stuck:${next.lead}${next.rest}${next.act}`
         : next.kind === "winch" ? `winch:${next.id}${next.can}${next.pulling}`
@@ -2139,7 +2126,7 @@ export function Game() {
         nearGarage = -1;
         convoyAct = null;
         tripHere = null;
-        landmarkHere = friendHere = null;
+        friendHere = null;
         if (car.stuck) {
           const lead = "Stuck on a rock";
           if (car.stuck.pull && pulledBy) return offer({ kind: "stuck", lead, rest: ` · ${whoPulls()} is winching you off`, act: false });
@@ -2182,7 +2169,6 @@ export function Game() {
         : still && quay && Math.hypot(car.x - quay.x, car.z - quay.z) < DOCK_REACH ? { way: "boat", wait: 0 }
         : still && helipad && Math.hypot(car.x - helipad.x, car.z - helipad.z) < PAD_REACH ? { way: "heli", wait: 0 }
         : null;
-      landmarkHere = (still && !tripHere && view.landmarks.find((l) => Math.hypot(car.x - l.x, car.z - l.z) < 7)?.kind) || null;
 
       friendHere = null;
       const cafe = view.cafe;
@@ -2202,7 +2188,6 @@ export function Game() {
         : m ? { kind: "mission", mission: m, wait: tideWait(m) }
         : together ? together
         : tripHere && wayFrom(world.id, tripHere.way) ? { kind: "trip", way: tripHere.way, to: wayFrom(world.id, tripHere.way)!, wait: tripHere.wait }
-        : landmarkHere ? { kind: "landmark", id: landmarkHere }
         : friendHere ? { kind: "friend", id: friendHere.id, name: friendHere.name, asked: askedBy.has(friendHere.id) }
         // Beside a stuck truck with no winch: at least say what it would take.
         : winchHere ? { kind: "winch", id: winchHere.id, name: winchHere.name, can: false, pulling: false }
@@ -2770,7 +2755,6 @@ export function Game() {
               </>
             )}
             {prompt.kind === "friend" && (prompt.asked ? <>Accept {prompt.name}&apos;s friend request</> : <>Ask {prompt.name} to be friends</>)}
-            {prompt.kind === "landmark" && <>Look in at {LANDMARKS[prompt.id].place}</>}
             {prompt.kind === "trip" && prompt.wait === 0 && (
               <>
                 Board the {prompt.way === "boat" ? "ferry" : prompt.way === "heli" ? "helicopter" : prompt.way} to <b className="font-semibold">{WORLDS[prompt.to].name}</b>
@@ -2888,7 +2872,6 @@ export function Game() {
       )}
       {naming && <NamePanel onSave={(name) => actions.current.setName(name)} />}
       {signingIn && <SignInPanel onGoogle={signInWithGoogle} onClose={() => setSigningIn(false)} />}
-      {visiting && <LandmarkCard kind={visiting} onClose={() => setVisiting(null)} />}
       {boarding && profile && (
         <TripCard to={boarding.to} way={boarding.way} balance={profile.balance} saved={online} onBoard={() => actions.current.fly()} onClose={() => setBoarding(null)} />
       )}

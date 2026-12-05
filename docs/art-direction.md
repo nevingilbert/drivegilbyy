@@ -47,9 +47,6 @@ unhurried exploration in a classic 4x4.
   failure beyond giving up. Their timer shows only while you're on one. Friends can
   drive a convoy that comes home together (ADR 0010) or race (ADR 0011); a race pays
   every finisher the same, and its result is one line on screen, kept nowhere.
-- Four buildings that aren't about driving (a bank, a church, a schoolhouse, a casino)
-  are easter eggs (ADR 0012). They keep to the palette and add nothing to the HUD but
-  the usual prompt at the door.
 - A second place under the same sky (ADR 0014): an island of pale beach, golden dunes,
   a turquoise sea and deep green jungle. Its colours are its own (`palette.ts`), but
   the haze, the low sun, the flat shading and the HUD are the valley's, so it reads as

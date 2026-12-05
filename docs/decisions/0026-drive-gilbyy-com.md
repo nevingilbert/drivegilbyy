@@ -34,4 +34,4 @@ natural one for it: it is the front door to everything else on the domain.
   name `gilbyy`, which the portfolio will. Old links to the game's repo then open the
   portfolio's.
 - The easter-egg buildings that link to the other apps (`0012`) are to be removed in a
-  later change; the portfolio is where those links live now.
+  later change; the portfolio is where those links live now. Done the same day in `0027`.

@@ -232,10 +232,9 @@ describe("the island", () => {
     expect(island.slipAt(0, 0)).toBe(0);
   });
 
-  it("has no railway, rivers or easter eggs", () => {
+  it("has no railway or rivers", () => {
     expect(island.track.xs).toHaveLength(0);
     expect(island.rivers).toHaveLength(0);
-    expect(island.landmarks).toHaveLength(0);
     expect(island.id).toBe("island");
     expect(valley.id).toBe("valley");
   });

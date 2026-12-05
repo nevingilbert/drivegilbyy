@@ -220,7 +220,9 @@ Not done, roughly in order of how much they'd add:
 - Water that reads as water: shoreline foam, rivers that visibly flow.
 - Dirt trails between the garages.
 - ~~Buildings that link to other gilbyy.com pages.~~ Done 2026-10-08 as four easter
-  eggs (`decisions/0012-easter-egg-buildings.md`), merged to `main` the same day.
+  eggs (`decisions/0012-easter-egg-buildings.md`), merged to `main` the same day. Taken out
+  again on 2026-12-04, when the portfolio at gilbyy.com took over showing the other apps
+  (`decisions/0027-no-links-out.md`).
 
 Note for whoever picks this up: `requestAnimationFrame` does not run while the tab is
 backgrounded, so the game looks frozen in a hidden preview pane and timed input does

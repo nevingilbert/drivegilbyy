@@ -753,19 +753,20 @@ const FRIENDS_LOOPS = [
 /**
  * The courses added with ADR 0019: one to drive alone, the jump, and six for friends, so
  * the valley has as many of one as the other. They are laid out once the easter eggs and
- * the airstrip have been chosen, so none of those move. A run of flags keeps 150 m from
- * every course before it and a loop 100 m, and all of them 260 m from the four buildings
- * and 500 m from the airstrip, which stays hidden.
+ * the airstrip had been chosen, so none of those moved. A run of flags keeps 150 m from
+ * every course before it and a loop 100 m, and all of them 260 m from where the four
+ * easter-egg buildings stood (gone since ADR 0027, `egg-sites.ts`) and 500 m from the
+ * airstrip, which stays hidden.
  */
-export function planMore(t: Terrain, missions: Mission[], landmarks: Pt[], airport: Airport): Mission[] {
+export function planMore(t: Terrain, missions: Mission[], eggs: Pt[], airport: Airport): Mission[] {
   const courses = courseDistOf(missions, 160);
-  // How near the easter eggs and the airstrip are, less what a course must keep from them on top of its 150 m.
+  // How near the easter eggs' spots and the airstrip are, less what a course must keep from them on top of its 150 m.
   const others = new Float32Array(ROW * ROW);
   for (let j = 0; j < ROW; j++) {
     for (let i = 0; i < ROW; i++) {
       const [x, z] = [gridX(i), gridZ(j)];
       let d = fieldDist(airport, x, z) - 350;
-      for (const l of landmarks) d = Math.min(d, Math.hypot(l.x - x, l.z - z) - 110);
+      for (const l of eggs) d = Math.min(d, Math.hypot(l.x - x, l.z - z) - 110);
       others[j * ROW + i] = d;
     }
   }

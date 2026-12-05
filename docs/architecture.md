@@ -14,8 +14,8 @@ This document captures the technical decisions and the constraints that drove th
 
 This repo builds **drive.gilbyy.com**, which is a driving game and nothing else (see
 `decisions/0004-gilbyy-is-just-a-driving-game.md`, and `0026-drive-gilbyy-com.md` for the
-move off the apex). Its only links out are four
-easter-egg buildings (`decisions/0012-easter-egg-buildings.md`). Since
+move off the apex). It has no links out: the four easter-egg buildings that had them are
+gone (`decisions/0027-no-links-out.md`). Since
 2026-10-07 it can also sign you in, to save progress and share the valley with other
 players, on one free Supabase project (see
 `decisions/0007-accounts-multiplayer-and-a-shop.md`). With no session it's single
@@ -76,7 +76,8 @@ Pure modules, no three.js, all unit-tested:
   slalom, a ridge climb, a lake loop, an ice drift, the convoy loop by the café and the
   race loop by the camp; the last two come from one loop planner, `loopNear()`).
   `planMissions()` lays out the thirteen courses the valley had first; `planMore()` the
-  seven added since, after the easter eggs and the airstrip are chosen, so adding a
+  seven added since, after the easter eggs' spots (`egg-sites.ts`; the buildings are gone,
+  `decisions/0027`) and the airstrip are chosen, so adding a
   course moves nothing that was there (`decisions/0019`).
   `mission-run.ts`: the countdown, gates and finish of a run, and the longest the truck
   was off the ground in it, which is what the jump is told for.
@@ -243,9 +244,9 @@ Runtime dependencies beyond React: three.js (MIT, ~144 KB gzipped) and
 generated at load (~1.5 s), and the other one in the cloud of a flight.
 
 The other apps (`friendlybets`, `wellness-planner`, `beeriokart-dashboard`) share the
-domain via subdomains and share nothing else. This repo references other projects in
-one place: the four hostnames in `apps/web/src/app/landmarks.ts`, shown on the
-easter-egg cards (`decisions/0012-easter-egg-buildings.md`).
+domain via subdomains and share nothing else. This repo doesn't link to any of them: the
+easter-egg cards that did are gone (`decisions/0027-no-links-out.md`), and the portfolio
+at gilbyy.com is where they are shown.
 
 ## Auth and the database
 
@@ -543,5 +544,6 @@ that repo's problem, not this one's.
 5. Add a row to the hosting table above.
 
 Do **not** add it to the game as a menu entry or a marked destination. The game is
-not a menu — see `decisions/0004-gilbyy-is-just-a-driving-game.md`. A hidden building
-with a card is allowed, under the rules in `decisions/0012-easter-egg-buildings.md`.
+not a menu — see `decisions/0004-gilbyy-is-just-a-driving-game.md`. The hidden buildings
+with cards that `decisions/0012-easter-egg-buildings.md` allowed are gone too
+(`decisions/0027-no-links-out.md`); a link out now needs a new ADR.

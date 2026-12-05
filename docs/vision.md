@@ -61,10 +61,9 @@ HUD that is nearly absent.
 
 ## What it is not
 
-- Not a hub. The only links out are four easter eggs: a bank, a church, a school and a
-  casino hidden in the valley, each with a card pointing at one of the owner's other
-  projects. They are not on the map and count for nothing. See
-  `decisions/0012-easter-egg-buildings.md`.
+- Not a hub. It links to nothing. Four easter-egg buildings once pointed at the owner's
+  other projects; they went when the portfolio at gilbyy.com took that job. See
+  `decisions/0027-no-links-out.md`.
 - Not gated. It is public and fully playable with no login. Signing in only adds saving
   and company. See `decisions/0007-accounts-multiplayer-and-a-shop.md`.
 - Not built on a game engine. It is three.js for rendering plus a few hundred lines of
@@ -91,6 +90,5 @@ separate Vercel projects. They get `bets.gilbyy.com`, `meals.gilbyy.com` and
 `karts.gilbyy.com` because a shared domain is tidy and costs nothing extra.
 
 That is a DNS arrangement and nothing more. The game shares no auth, data or deploys
-with any of them. Since 2026-10-08 four hidden buildings each link to one of the owner's
-projects (`decisions/0012-easter-egg-buildings.md`); that is a static link on a card and
-the whole of the relationship. Do not grow it into a menu.
+with any of them, and since 2026-12-04 it doesn't link to them either
+(`decisions/0027-no-links-out.md`). Do not add a menu, or a link.

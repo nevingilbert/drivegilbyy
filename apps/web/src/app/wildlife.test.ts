@@ -47,7 +47,6 @@ describe("where the animals live", () => {
         expect(sampleGrid(world.siteDist, x, z)).toBeGreaterThan(45);
         expect(sampleGrid(world.campDist, x, z)).toBeGreaterThan(20);
         expect(fieldDist(world.airport, x, z)).toBeGreaterThan(80);
-        for (const l of world.landmarks) expect(Math.hypot(l.x - x, l.z - z)).toBeGreaterThan(40);
         // Those on foot start on ground they can stand on.
         if (SPECIES[h.species].way === "walk" || SPECIES[h.species].way === "perch")
           for (const a of h.animals) expect(passable(world, h.species, a.x, a.z)).toBe(true);

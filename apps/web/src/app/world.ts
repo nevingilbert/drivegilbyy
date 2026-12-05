@@ -2,7 +2,7 @@ import { FIELD_CLEAR, FIELD_REACH, fieldDist, inFunnel, levelField, raiseBank, s
 import type { Dock } from "./dock";
 import type { Pad } from "./heli";
 import { planeObstacles } from "./flight";
-import { LANDMARK_BLEND, LANDMARK_CLEAR, LANDMARK_FLAT, chooseLandmarks, type Landmark } from "./landmarks";
+import { eggSites, type EggSite } from "./egg-sites";
 import { courseDistOf, planMissions, planMore, type Mission } from "./missions";
 import { makeRandom } from "./noise";
 import { PAD, rampLift, rampObstacles, rampPad } from "./ramp";
@@ -18,7 +18,6 @@ export {
   type Pitch, type Site, type SiteStyle, type Track, type River, type Terrain, type WorldId,
 } from "./terrain";
 export type { Mission, Gate } from "./missions";
-export type { Landmark, LandmarkKind } from "./landmarks";
 export type { Airport } from "./airport";
 
 /**
@@ -105,8 +104,6 @@ export type World = Ground & Terrain & {
   bushes: Bush[];
   rocks: Rock[];
   missions: Mission[];
-  /** The bank, church, school and casino: easter eggs, not on the map (ADR 0012). */
-  landmarks: Landmark[];
   /** Distance to a mission course's driving line, kept clear of trees and rocks. */
   courseDist: Float32Array;
   /** For things placed after the world is built, like buildings. */
@@ -154,18 +151,19 @@ export function obstacleIndex() {
 }
 
 /** The valley. Deterministic, so it looks the same on every load. */
-export function buildWorld(seed = 20261006): AirWorld {
+export function buildWorld(seed = 20261006): AirWorld & { eggSites: readonly EggSite[] } {
   const rand = makeRandom(seed + 20);
   const terrain = buildTerrain(seed, rand);
   const { heights, forest, trackDist, riverDist, roadDist, siteDist, campDist } = terrain;
-  // The thirteen courses that were here first; then the easter eggs and the airstrip,
-  // chosen from those alone, as they always were; and only then the newer courses, laid
-  // out round all of it. So adding a course moves nothing a player has already found.
+  // The thirteen courses that were here first; then where the easter eggs stood (ADR 0027:
+  // gone, but their spots are kept) and the airstrip, chosen from those alone, as they
+  // always were; and only then the newer courses, laid out round all of it. So adding a
+  // course moves nothing a player has already found.
   const first = planMissions(terrain);
-  const landmarks = chooseLandmarks(terrain, first, seed);
-  const airport = valleyAirfield(terrain, courseDistOf(first, 20), [...terrain.sites, ...landmarks]);
+  const eggs = eggSites(terrain, first, seed);
+  const airport = valleyAirfield(terrain, courseDistOf(first, 20), [...terrain.sites, ...eggs]);
   if (!airport) throw new Error("Nowhere over the river for an airstrip.");
-  const missions = [...first, ...planMore(terrain, first, landmarks, airport)];
+  const missions = [...first, ...planMore(terrain, first, eggs, airport)];
   // Keep every course clear of trees and rocks along its driving line, and where a crew lines up for it.
   const courseDist = courseDistOf(missions, 20, true);
   const ground = (x: number, z: number) => sampleGrid(heights, x, z);
@@ -253,17 +251,7 @@ export function buildWorld(seed = 20261006): AirWorld {
     [trees, bushes, rocks] = [settle(trees), settle(bushes), settle(rocks)];
   };
 
-  // The easter-egg buildings go in after the scatter: each gets a levelled yard, and
-  // whatever stood there is cleared or settled onto the new ground.
-  const toLandmark = (x: number, z: number) => landmarks.reduce((d, l) => Math.min(d, Math.hypot(l.x - x, l.z - z)), Infinity);
-  reshape(
-    // A levelled vertex moves the ground up to a cell beyond the blend.
-    (x, z) => toLandmark(x, z) < LANDMARK_FLAT + LANDMARK_BLEND + 2 * CELL,
-    () => landmarks.forEach((l) => level(heights, { x0: l.x, x1: l.x, z0: l.z, z1: l.z }, l.y, LANDMARK_FLAT, LANDMARK_BLEND, siteDist)),
-    (x, z) => toLandmark(x, z) < LANDMARK_CLEAR,
-  );
-
-  // And after those, the airstrip over the river (ADR 0014): levelled, banked round, and
+  // After the scatter, the airstrip over the river (ADR 0014): levelled, banked round, and
   // screened with pines, with the way in beyond its far end kept clear of trees.
   reshape(
     (x, z) => fieldDist(airport, x, z) < FIELD_REACH + 2 * CELL,
@@ -369,7 +357,9 @@ export function buildWorld(seed = 20261006): AirWorld {
   for (const r of ramps) for (const o of rampObstacles(r, ground)) solid.add(o);
 
   return {
-    ...terrain, id: "valley", cafe: CAFE, trees, bushes, rocks, missions, landmarks, courseDist, airport, station, dock: null, pad: null,
+    // Where the easter eggs stood (ADR 0027). Nothing is there now; tests check the courses still keep clear.
+    eggSites: eggs,
+    ...terrain, id: "valley", cafe: CAFE, trees, bushes, rocks, missions, courseDist, airport, station, dock: null, pad: null,
     start: START, pitches: campPitches(), camp: { x: CAMP.x, z: CAMP.z, heading: 0 },
     sea: false, mapSpan: WORLD.limit * 2.1,
     // A ramp isn't in the grid: its deck is laid over the ground for whoever asks.

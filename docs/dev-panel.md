@@ -18,8 +18,7 @@ It stays open while you drive.
 - **World**: jump straight to any of the five worlds. The fare is given and then paid, as
   a trip would; no plane, train, ferry or helicopter needed.
 - **Go to**: every place worth testing in the world you're in: the camp, each garage's
-  door, the café, the airstrip, station, dock or helipad, every course's start and the
-  easter eggs. Or **shift-click the open map** to drop the truck anywhere. It's put on the
+  door, the café, the airstrip, station, dock or helipad, and every course's start. Or **shift-click the open map** to drop the truck anywhere. It's put on the
   nearest spot clear of anything it would hit, and shallow enough to wade.
 - **Rig**: any rig and any part, fitted at once. The panel owns everything for you.
 - **Time** and, on the island, **Tide**: set the hour; hold the tide out or in, or let it
