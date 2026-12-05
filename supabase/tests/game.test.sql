@@ -298,7 +298,7 @@ select pg_temp.check((select garages = 1 and cafes = 1 and airports = 0 from pub
   'asked for the island, it counts only what is there');
 select pg_temp.check((select garages = 0 and cafes = 0 and airports = 0 from public.leaderboard('island') where not is_me), 'for your friend too');
 select pg_temp.check((select count(*) from public.leaderboard('island')) = 2, 'and is still you and your friends only');
-select pg_temp.check((select balance from public.profiles where id = (select auth.uid())) = (select balance from public.discover('station:valley')), 'finding pays nothing');
+select pg_temp.check((select balance from public.profiles where id = (select auth.uid())) = (select balance from public.discover('garage:workshop')), 'finding pays nothing');
 reset role;
 select pg_temp.check((select count(*) from public.missions where id in ('beach-run', 'dune-dash', 'jungle-loop') and world = 'island') = 3, 'the island has its first three courses');
 select pg_temp.check((select count(*) filter (where crew = 1) = 10 and count(*) filter (where crew > 1) = 10 from public.missions where world = 'valley'),
