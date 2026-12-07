@@ -7,6 +7,42 @@ its current look: no post-processing pass and no per-world themes are needed aft
 The web app is in `apps/web/src/app/`. Read `CLAUDE.md` and `apps/web/AGENTS.md` first.
 Don't run autonomous agents that call the API without asking.
 
+## Next up
+
+The owner's list on 2026-12-05, in order. None of it is started.
+
+1. **Make the worlds smaller.** See "Make every map smaller" below for the proposal and its costs.
+2. **Rescale saved fog to fit the smaller worlds**, rather than resetting it. This is already
+   decided, and a uniform shrink needs no database change (below).
+3. **Rethink the worlds themselves.** The first one noted is that the island (beach, dunes,
+   jungle) has too much dense forest. The trees are scattered thick wherever
+   `shape.jungle` is high (`island.ts`, the jittered grid near line 322). Today only two
+   tracks are cut through them.
+4. **Vegas and the Grand Canyon have too much open space.** Fill it, or shrink it along
+   with item 1.
+5. **A casino where you can play blackjack or solitaire to win miles.** This needs a new
+   ADR before any code. It goes against three rules:
+   - ADR 0023 and `CLAUDE.md` say Vegas's casinos are scenery with nothing to play or win.
+   - The "don't add pressure" rule: miles come from driving, and nothing has a losing outcome.
+   - Every change to miles goes through a checked server function. A card game that pays
+     out needs its deal and result decided on the server, or it is trivially cheated
+     (see the `add_miles` floods of 2026-10-10).
+
+   The ADR should settle:
+   - whether you can lose miles you stake, or only win;
+   - a cap on miles per hour or day;
+   - whether you have to be signed in to play.
+6. **Creative and survival modes.**
+   - Creative: everything is unlocked, but you still explore to clear the fog.
+   - Survival: the game as it is today.
+
+   This also needs an ADR. Open questions:
+   - Does creative change the saved miles, purchases and leaderboard, or is it a separate
+     save, or single player only?
+   - Can creative and survival players share the world, convoys and races?
+   - Do the server's checks (`fly()`, the shop, course payouts) know which mode a player
+     is in?
+
 ## Make every map smaller (deferred)
 
 All the worlds feel too big. Shrink them, but less drastically than the old portfolio-world
